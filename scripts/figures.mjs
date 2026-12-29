@@ -43,108 +43,216 @@ ${body}
 </svg>
 `;
 
-// ---------- 1. Hero: a nearest-neighbour search over what I do ----------
+// ---------- 1. Hero: ask a question, and the points arrange themselves into the answer ----------
 
-const POINTS = 400;
-const SCENE = 5; // seconds per question
-const QUESTIONS = ['what do you build?', "what's your day job?", 'what do you write about?', 'and after hours?'];
+const SCENE = 6.4; // seconds per question
+const FLY = 1.3; // seconds the points need to arrive, and to leave
+const TURN = Math.PI;
 
-// Per question: where the query lands, then its three nearest points as [x, y, label, label dx, label dy, anchor].
+// Every shape is a list of [x, y, z, options] around the middle of the picture; y is up, z is toward the reader.
+// "n" is the way a surface looks (points on the far side are drawn small), "red" marks the accent points.
+const ring = (r, count, y, more = () => ({})) => Array.from({ length: count }, (_, i) => {
+  const a = (i / count) * 2 * TURN;
+  return [r * Math.cos(a), y, r * Math.sin(a), more(a)];
+});
+const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const line = (a, b, count, more = {}) => Array.from({ length: count }, (_, i) => {
+  const t = count > 1 ? i / (count - 1) : 0;
+  return [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * t).concat(more);
+});
+
+// What do you build? A network, with one path lit from input to output.
+function network() {
+  const layers = [4, 7, 7, 3].map((count, l) => Array.from({ length: count }, (_, i) => {
+    const a = (i / count) * 2 * TURN + [0.3, 0.75, 0.3, 0.9][l];
+    const r = [0.52, 0.86, 0.86, 0.42][l];
+    return [-1.05 + l * 0.7, r * Math.sin(a), r * Math.cos(a)];
+  }));
+  const lit = [0, 0, 1, 0];
+  const out = [];
+  layers.forEach((layer, l) => layer.forEach((node, i) => {
+    const red = lit[l] === i;
+    out.push([...node, { red, size: red ? 4.2 : 3.6 }]);
+    const next = layers[l + 1];
+    if (!next) return;
+    const order = next.map((to, k) => [dist(node.slice(1), to.slice(1)), k]).sort((p, q) => p[0] - q[0]).slice(0, 3).map(([, k]) => k);
+    if (red && !order.includes(lit[l + 1])) order[2] = lit[l + 1];
+    for (const k of order) {
+      const on = red && k === lit[l + 1];
+      const steps = Math.round(dist3(node, next[k]) * (on ? 24 : 19));
+      out.push(...line(node, next[k], steps, { red: on, size: on ? 0.95 : 0.56 }).slice(2, -2));
+    }
+  }));
+  return { points: out, tilt: 0.16, swing: 0.42, from: 0.5, size: 0.94 };
+}
+
+// What's your day job? A database: three discs, one record lit.
+function database() {
+  const out = [];
+  const R = 0.92;
+  [0.62, 0, -0.62].forEach((y, d) => {
+    for (let row = 0; row < 3; row++) out.push(...ring(R, 72, y + 0.12 - row * 0.115, (a) => ({ n: [Math.cos(a), 0, Math.sin(a)], red: d === 1 && row === 1, size: 1.05 })));
+    const inner = d ? [] : [0.8, 0.68, 0.56, 0.44, 0.32, 0.2, 0.08];
+    inner.forEach((r) => out.push(...ring(r, Math.round(r * 62), y + 0.12, () => ({ n: [0, 1, 0], size: 0.8 }))));
+  });
+  return { points: out, tilt: 0.44, swing: 0.42, from: 0, size: 0.92, shift: [0, 0.05] };
+}
+
+// What do you write about? An open book, one sentence marked.
+function book() {
+  const out = [];
+  const page = (side, u, v) => [side * (0.03 + u * 1.02), 0.3 * Math.sin(TURN * Math.min(1, 0.08 + u * 0.8)) - 0.12, v];
+  const rows = 12;
+  const short = { '-1': [4, 8], 1: [5, 11] }; // where a paragraph ends
+  for (const side of [-1, 1]) {
+    for (let r = 0; r < rows; r++) {
+      const v = -0.6 + (r / (rows - 1)) * 1.2;
+      const count = short[side].includes(r) ? 13 : 25;
+      for (let k = 0; k < count; k++) {
+        const u = 0.12 + (k / 24) * 0.76;
+        out.push([...page(side, side < 0 ? 0.12 + 0.88 - u : u, v), { red: side > 0 && (r === 2 || r === 3) && k < 24, size: 0.78 }]);
+      }
+    }
+    for (let k = 0; k < 24; k++) for (const v of [-0.74, 0.74]) out.push([...page(side, k / 23, v), { size: 0.6 }]);
+    for (let k = 1; k < 22; k++) out.push([...page(side, 1, -0.74 + (k / 22) * 1.48), { size: 0.6 }]);
+    for (let k = 0; k < 24; k++) { const p = page(side, k / 23, 0.74); out.push([p[0], p[1] - 0.08, p[2], { size: 0.6 }]); }
+  }
+  for (let k = 1; k < 20; k++) out.push([0, page(1, 0, 0)[1], -0.74 + (k / 20) * 1.48, { size: 0.6 }]);
+  return { points: out, tilt: 0.92, swing: 0.24, from: 0.06, size: 0.95, shift: [0, -0.04] };
+}
+
+// And after hours? A record on the player.
+function record() {
+  const out = [];
+  for (let r = 1; r > 0.37; r -= 0.078) out.push(...ring(r, Math.round(r * 82), 0, () => ({ shine: true })));
+  for (const [r, count] of [[0.27, 24], [0.19, 17], [0.11, 9]]) out.push(...ring(r, count, 0, () => ({ red: true, size: 0.95 })));
+  const [pivot, elbow, needle] = [[1.12, 0.16, -0.72], [1.02, 0.14, 0.12], [0.62, 0.05, 0.5]];
+  for (const shift of [-0.018, 0.018]) {
+    out.push(...line([pivot[0] + shift, pivot[1], pivot[2]], [elbow[0] + shift, elbow[1], elbow[2]], 24, { fixed: true, size: 0.9 }));
+    out.push(...line([elbow[0] + shift, elbow[1], elbow[2]], [needle[0] + shift, needle[1], needle[2]], 15, { fixed: true, size: 0.9 }));
+  }
+  for (const [r, count] of [[0.13, 20], [0.075, 11], [0.02, 3]]) out.push(...ring(r, count, 0.16).map(([x, y, z]) => [x + pivot[0], y, z + pivot[2], { fixed: true, size: 0.9 }]));
+  return { points: out, tilt: 0.86, swing: 0.4, from: 0, size: 0.98, shift: [-0.1, 0] };
+}
+
+const ANSWERS = [
+  { ask: 'what do you build?', say: ['IntelliResearch AI', 'MusicMind', 'Architecture Generator'], shape: network() },
+  { ask: "what's your day job?", say: ['Laravel APIs', 'MySQL schemas', 'Access control'], shape: database() },
+  { ask: 'what do you write about?', say: ['How LLMs work', 'Linear algebra', 'Generative AI'], shape: book() },
+  { ask: 'and after hours?', say: ['YogsBeatz', 'ESP32', 'Quantum computing'], shape: record() },
+];
+
 const HERO = {
   wide: {
-    w: 846, h: 420, field: [412, 36, 818, 388], spread: 64,
-    head: { x: 36, name: 58, lines: [126, 178, 230], size: 46, role: [272, 294] },
-    ask: { x: 36, rule: 326, y: 358, found: 384, w: 300 },
-    label: 14,
-    scenes: [
-      [[642, 124], [618, 100, 'IntelliResearch AI', -12, 3, 'end'], [672, 104, 'MusicMind', 12, 4, 'start'], [652, 157, 'Architecture Generator', 12, 6, 'start']],
-      [[508, 214], [484, 190, 'Laravel APIs', 0, -13, 'middle'], [543, 206, 'MySQL schemas', 12, 5, 'start'], [518, 248, 'Access control', 12, 6, 'start']],
-      [[532, 326], [508, 302, 'How LLMs work', 0, -13, 'middle'], [566, 314, 'Linear algebra', 12, 5, 'start'], [544, 359, 'Generative AI', 12, 6, 'start']],
-      [[700, 292], [672, 272, 'YogsBeatz', -12, 4, 'end'], [730, 274, 'ESP32', 12, 4, 'start'], [706, 327, 'Quantum computing', 0, 23, 'middle']],
-    ],
+    w: 846, h: 474, field: [420, 24, 826, 450], middle: [624, 238], size: 184, dot: 2.5,
+    head: { x: 36, name: 60, lines: [130, 185, 240], size: 50, role: 281 },
+    ask: { x: 36, rule: 316, y: 352, w: 340, say: [384, 409, 434], text: 17 },
   },
   narrow: {
-    w: 400, h: 620, field: [22, 262, 378, 520], spread: 50,
-    head: { x: 24, name: 48, lines: [108, 156, 204], size: 43, role: [240] },
-    ask: { x: 24, rule: 544, y: 576, found: 602, w: 352 },
-    label: 16,
-    scenes: [
-      [[125, 330], [104, 302, 'IntelliResearch AI', 0, -14, 'middle'], [159, 322, 'MusicMind', 12, 5, 'start'], [132, 365, 'Architecture Generator', 0, 25, 'middle']],
-      [[285, 335], [266, 306, 'Laravel APIs', 0, -14, 'middle'], [296, 369, 'MySQL schemas', 0, 25, 'middle'], [251, 343, 'Access control', -12, 5, 'end']],
-      [[115, 455], [94, 428, 'How LLMs work', 0, -14, 'middle'], [149, 447, 'Linear algebra', 12, 5, 'start'], [124, 489, 'Generative AI', 12, 6, 'start']],
-      [[285, 455], [252, 446, 'YogsBeatz', -12, 5, 'end'], [312, 434, 'ESP32', 12, 4, 'start'], [288, 490, 'Quantum computing', 0, 25, 'middle']],
-    ],
+    w: 400, h: 748, field: [18, 262, 382, 588], middle: [198, 424], size: 160, dot: 2.2,
+    head: { x: 24, name: 48, lines: [108, 156, 204], size: 43, role: 240 },
+    ask: { x: 24, rule: 608, y: 642, w: 352, say: [674, 699, 724], text: 18 },
   },
 };
 
-function heroPoints(o) {
-  const rnd = random(20);
-  const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
-  const [x0, y0, x1, y1] = o.field;
-  const reach = o.scenes.map(([q, ...hits]) => Math.max(...hits.map((h) => dist(q, h))));
-  const named = o.scenes.flatMap(([, ...hits]) => hits);
-  const cloud = [];
-  while (cloud.length < POINTS - named.length) {
-    const home = o.scenes[Math.floor(rnd() * 4)][0];
-    const p = rnd() < 0.25
-      ? [x0 + rnd() * (x1 - x0), y0 + rnd() * (y1 - y0)]
-      : [home[0] + gauss() * o.spread, home[1] + gauss() * o.spread];
-    if (p[0] < x0 || p[0] > x1 || p[1] < y0 || p[1] > y1) continue;
-    if (o.scenes.some(([q], i) => dist(q, p) < reach[i] + 4)) continue;
-    if ([...cloud, ...named].some((other) => dist(other, p) < 6.5)) continue;
-    cloud.push(p);
-  }
-  // The caption says "3 nearest", so make sure the picture really shows that.
-  o.scenes.forEach(([q, ...hits], i) => {
-    const nearest = [...cloud, ...named].sort((a, b) => dist(q, a) - dist(q, b)).slice(0, 3);
-    if (!hits.every((h) => nearest.includes(h))) throw new Error(`question ${i + 1}: the labelled points are not the 3 nearest`);
-  });
-  return { cloud, named, reach };
+// Where a point of a shape is on the page, and how big, after turning the shape by some angle.
+function project(shape, [x, y, z, more], turn, o) {
+  const a = more.fixed ? 0 : shape.from + turn * shape.swing;
+  const spin = ([px, py, pz]) => {
+    const [qx, qz] = [px * Math.cos(a) + pz * Math.sin(a), pz * Math.cos(a) - px * Math.sin(a)];
+    return [qx, py * Math.cos(shape.tilt) - qz * Math.sin(shape.tilt), qz * Math.cos(shape.tilt) + py * Math.sin(shape.tilt)];
+  };
+  const [X, Y, Z] = spin([x, y, z]);
+  const near = 1 / (1 - Z * 0.16);
+  let size = more.size ?? 1;
+  if (more.n) size *= spin(more.n)[2] > 0.05 ? 0.62 + 0.38 * spin(more.n)[2] : 0.22;
+  else if (more.shine) size *= 0.42 + 0.62 * Math.abs(Math.cos(Math.atan2(Y / Math.sin(shape.tilt), X) - 0.7)) ** 5;
+  else size *= 0.78 + 0.34 * Z;
+  const R = o.size * shape.size;
+  const [dx, dy] = shape.shift || [0, 0];
+  return [o.middle[0] + (X * near + dx) * R, o.middle[1] - (Y * near + dy) * R, Math.max(0.2, size * near)];
 }
 
 function hero(c, o) {
-  const { cloud, named, reach } = heroPoints(o);
-  const total = SCENE * QUESTIONS.length;
-  const at = o.scenes.map(([q]) => `transform:translate(${q[0]}px,${q[1]}px)`);
+  const rnd = random(20);
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+  const total = SCENE * ANSWERS.length;
+
+  // The same points play every scene, so a shape with fewer points has some of them doubled.
+  const split = ANSWERS.map(({ shape }) => [false, true].map((red) => shape.points.filter((p) => Boolean(p[3].red) === red)));
+  const flights = [0, 1].map((kind) => {
+    const count = Math.max(...split.map((s) => s[kind].length));
+    const [x0, y0, x1, y1] = o.field;
+    const nests = [[0.27, 0.27], [0.73, 0.2], [0.24, 0.72], [0.78, 0.68], [0.52, 0.48]].map(([u, v]) => [x0 + u * (x1 - x0), y0 + v * (y1 - y0)]);
+    const homes = [];
+    while (homes.length < count) {
+      const nest = nests[Math.floor(rnd() * nests.length)];
+      const spread = o.size * (rnd() < 0.7 ? 0.2 : 0.42);
+      const p = [nest[0] + gauss() * spread, nest[1] + gauss() * spread];
+      if (p[0] > x0 && p[0] < x1 && p[1] > y0 && p[1] < y1 && !homes.some((q) => dist(p, q) < (kind ? 9 : 4.6))) homes.push(p);
+    }
+    // Neighbours stay neighbours, so the cloud folds into a shape instead of crossing itself.
+    const strips = Math.round(Math.sqrt(count) / 1.6);
+    const tidy = (list, at) => {
+      const sorted = [...list].sort((p, q) => at(p)[0] - at(q)[0]);
+      const per = Math.ceil(count / strips);
+      return Array.from({ length: strips }, (_, i) => sorted.slice(i * per, (i + 1) * per).sort((p, q) => at(p)[1] - at(q)[1])).flat();
+    };
+    const from = tidy(homes, (p) => p);
+    const goals = ANSWERS.map(({ shape }, i) => {
+      const own = split[i][kind];
+      const full = Array.from({ length: count }, (_, k) => own[k < own.length ? k : Math.floor(rnd() * own.length)]);
+      return tidy(full, (p) => project(shape, p, 0, o));
+    });
+    return from.map((home, k) => ({ home, goals: goals.map((g) => g[k]) }));
+  });
+
+  const place = ([x, y, s]) => `transform:translate(${n(x)}px,${n(y)}px)scale(${Math.round(s * 100) / 100})`;
+  const f = (t) => pct(t / total);
+  let count = 0;
+  const frames = [];
+  const circles = flights.map((list, kind) => list.map(({ home, goals }) => {
+    const id = `${kind ? 'z' : 'd'}${count++}`;
+    const rest = place([...home, kind ? 0.8 : 0.52]);
+    const late = Math.floor(rnd() * 8) * 0.06; // points leave and arrive in small groups, but turn together
+    frames.push(`@keyframes ${id}{0%,100%{${rest}}${goals.map((goal, i) => {
+      const { shape } = ANSWERS[i];
+      const start = i * SCENE;
+      const middle = SCENE / 2;
+      const [a, b, z] = [FLY - late, middle, SCENE - FLY + late].map((t) => [f(start + t), place(project(shape, goal, (t - middle) / (middle - FLY), o))]);
+      return `${i ? `${f(start)}{${rest}}` : ''}${a[0]}{${a[1]};animation-timing-function:linear}${b[0]}{${b[1]};animation-timing-function:linear}${z[0]}{${z[1]}}`;
+    }).join('')}}`);
+    const still = project(ANSWERS[0].shape, goals[0], 0, o);
+    return `<circle r="${n(o.dot * (kind ? 1.15 : 1))}" style="--a:${id}" transform="translate(${n(still[0])} ${n(still[1])})scale(${Math.round(still[2] * 100) / 100})"/>`;
+  }).join(''));
+
   const css = `
     text{font-family:${SANS};fill:${c.body}}
     .h{font:700 ${o.head.size}px ${SERIF};fill:${c.ink};letter-spacing:-.5px}
     .m{font:16px ${MONO};fill:${c.ink}}
-    .n{font-size:${o.label}px;font-weight:700;fill:${c.ink};stroke:${c.plate};stroke-width:6px;stroke-linejoin:round;paint-order:stroke}
-    .s,.t{opacity:0}.a0{opacity:1}
-    .l{stroke:${c.red};stroke-width:1.6;fill:none;stroke-dasharray:1}
-    .r{stroke:${c.red};fill:${c.red};fill-opacity:.07;transform-box:fill-box;transform-origin:center}
-    .q{${at[0]}}
+    .v{font:${o.ask.text}px ${SERIF};fill:${c.ink}}
+    .t{opacity:0}.a0{opacity:1}
     .k{fill:${c.plate};transform:scaleX(0);transform-box:fill-box;transform-origin:right}
     @media (prefers-reduced-motion:no-preference){
-    .s{animation:s ${total}s infinite}.t{animation:t ${total}s infinite}.l{animation:l ${total}s infinite}.n,.d{animation:n ${total}s infinite}
-    .r{animation:r ${total}s infinite}.q{animation:q ${total}s infinite ease-in-out}.k{animation:k ${total}s infinite steps(22)}
-    ${QUESTIONS.map((_, i) => `.a${i},.a${i} *{animation-delay:${i * SCENE - total}s}`).join('')}
+    circle[style]{animation:var(--a) ${n(total)}s infinite ease-in-out}
+    .t{animation:t ${n(total)}s infinite}.k{animation:k ${n(total)}s infinite steps(24)}
+    ${[0, 1, 2].map((i) => `.v${i}{animation:v${i} ${n(total)}s infinite}`).join('')}
+    ${ANSWERS.map((_, i) => `.a${i},.a${i} *{animation-delay:${n(i * SCENE - total)}s}`).join('')}
     }
-    @keyframes s{0%{opacity:0}1%,24%{opacity:1}25%,100%{opacity:0}}
     @keyframes t{0%,24.9%{opacity:1}25%,100%{opacity:0}}
-    @keyframes k{0%{transform:scaleX(1)}5%,100%{transform:scaleX(0)}}
-    @keyframes r{0%,4%{transform:scale(0)}7%,100%{transform:scale(1)}}
-    @keyframes l{0%,5%{stroke-dashoffset:1}8%,100%{stroke-dashoffset:0}}
-    @keyframes n{0%,7%{opacity:0}9%,100%{opacity:1}}
-    @keyframes q{0%{${at[3]}}3%,25%{${at[0]}}28%,50%{${at[1]}}53%,75%{${at[2]}}78%,100%{${at[3]}}}`;
+    @keyframes k{0%{transform:scaleX(1)}${f(0.9)},100%{transform:scaleX(0)}}
+    ${[0, 1, 2].map((i) => `@keyframes v${i}{0%,${f(FLY + i * 0.18)}{opacity:0}${f(FLY + 0.35 + i * 0.18)},100%{opacity:1}}`).join('')}
+    ${frames.join('')}`;
   const { head, ask } = o;
-  const near = cloud.filter((_, i) => i % 3 === 0);
-  const far = cloud.filter((_, i) => i % 3 !== 0);
-  const body = `<path d="${dots(far)}" stroke="${c.line}" stroke-width="4" stroke-linecap="round"/>
-<path d="${dots([...near, ...named])}" stroke="${c.quiet}" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+  const body = `<g fill="${c.ink}">${circles[0]}</g>
+<g fill="${c.red}">${circles[1]}</g>
 <text x="${head.x}" y="${head.name}" font-size="17" font-weight="700" style="fill:${c.ink}">Yogesh Gehlot</text>
 <text class="h" y="${head.lines[0]}"><tspan x="${head.x}">AI that ships.</tspan><tspan x="${head.x}" y="${head.lines[1]}" fill="${c.quiet}">Backends that</tspan><tspan x="${head.x}" y="${head.lines[2]}" fill="${c.quiet}">don’t blink.</tspan></text>
-${head.role.length > 1
-    ? `<text x="${head.x}" y="${head.role[0]}" font-size="16">AI/ML engineer and backend developer</text>\n<text x="${head.x}" y="${head.role[1]}" font-size="16">Jodhpur, India</text>`
-    : `<text x="${head.x}" y="${head.role[0]}" font-size="16.5">AI/ML engineer and backend developer</text>`}
+<text x="${head.x}" y="${head.role}" font-size="16.5">AI/ML engineer and backend developer</text>
 <path d="M${ask.x} ${ask.rule}h${ask.w}" stroke="${c.line}"/>
 <circle cx="${ask.x + 6}" cy="${ask.y - 5}" r="6" fill="${c.red}"/>
-${QUESTIONS.map((q, i) => `<g class="t a${i}"><text class="m" x="${ask.x + 24}" y="${ask.y}">${esc(q)}</text><rect class="k" x="${ask.x + 22}" y="${ask.y - 16}" width="250" height="22"/></g>`).join('\n')}
-<text x="${ask.x + 24}" y="${ask.found}" font-size="14">3 nearest of ${POINTS} points</text>
-${o.scenes.map(([q, ...hits], i) => `<g class="s a${i}"><circle class="r" cx="${q[0]}" cy="${q[1]}" r="${n(reach[i] + 9)}"/>${hits.map(([x, y]) => `<path class="l" pathLength="1" d="M${q[0]} ${q[1]}L${x} ${y}"/>`).join('')}${hits.map(([x, y, label, dx, dy, anchor]) => `<circle class="d" cx="${x}" cy="${y}" r="5" fill="${c.ink}"/><text class="n" x="${x + dx}" y="${y + dy}" text-anchor="${anchor}">${label}</text>`).join('')}</g>`).join('\n')}
-<circle class="q" r="7" fill="${c.red}" stroke="${c.plate}" stroke-width="2.5"/>`;
-  return svg(o.w, o.h, c, 'Yogesh Gehlot. AI that ships. Backends that don’t blink. An animated nearest-neighbour search over my projects, job, writing and hobbies.', css, body);
+${ANSWERS.map(({ ask: q, say }, i) => `<g class="t a${i}"><text class="m" x="${ask.x + 24}" y="${ask.y}">${esc(q)}</text><rect class="k" x="${ask.x + 22}" y="${ask.y - 16}" width="250" height="22"/>${say.map((s, k) => `<text class="v v${k}" x="${ask.x + 24}" y="${ask.say[k]}">${s}</text>`).join('')}</g>`).join('\n')}`;
+  return svg(o.w, o.h, c, 'Yogesh Gehlot. AI that ships. Backends that don’t blink. Hundreds of points answer four questions by turning into a neural network, a database, an open book and a record player.', css, body);
 }
 
 // ---------- 2. Workflow: the 18 LangGraph nodes of the Architecture Generator ----------
@@ -249,7 +357,7 @@ const FRAUD = 492;
 const NORMAL = 284315;
 
 const RESULTS = {
-  wide: { w: 846, h: 304, foot: 254, panels: [[30, 0], [306, 0], [582, 0]], rules: ['M282 34v236', 'M558 34v236'], width: 234, title: 19, text: 14 },
+  wide: { w: 846, h: 308, foot: 259, panels: [[30, 0], [306, 0], [582, 0]], rules: ['M282 34v236', 'M558 34v236'], width: 234, title: 19, text: 14 },
   narrow: { w: 400, h: 992, panels: [[26, 0], [26, 318], [26, 636]], rules: ['M26 312h348', 'M26 630h348'], width: 348, title: 23, text: 16.5 },
 };
 
