@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const README = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'README.md');
 const HOME = 'https://yogsgehlot.medium.com/';
-const SHOW = 5;
+const SHOW = 3;
 const START = '<!-- writing:start -->';
 const END = '<!-- writing:end -->';
 

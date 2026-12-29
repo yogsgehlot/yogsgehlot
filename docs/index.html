@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOGESH is a drum machine</title>
+<meta name="description" content="Every letter of my name is an instrument. Pick three words, get a new beat.">
+<meta property="og:title" content="YOGESH is a drum machine">
+<meta property="og:description" content="Every letter of my name is an instrument. Pick three words, get a new beat.">
+<meta property="og:image" content="https://yogsgehlot.github.io/yogsgehlot/share.png">
+<meta property="og:url" content="https://yogsgehlot.github.io/yogsgehlot/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 0 160 160'%3E%3Cpath d='M20 0V38A40 40 0 0 0 100 38V0M60 78V160' fill='none' stroke='%23f0a500' stroke-width='40'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--page:#fff;--ink:#1f2328;--quiet:#59636e}
+@media (prefers-color-scheme:dark){:root{--page:#0d1117;--ink:#f0f6fc;--quiet:#9198a1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:20px 24px 40px}
+a{color:inherit;text-underline-offset:.2em}
+header{display:flex;justify-content:space-between;gap:16px;margin-bottom:20px}
+header a{text-decoration:none}header a:hover{text-decoration:underline}
+h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.pads{display:grid;grid-template-columns:repeat(6,1fr);gap:2.4%;touch-action:manipulation}
+.pads button{border:0;padding:0;background:none;color:var(--quiet);font:inherit;font-size:16px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.pads svg{display:block;width:100%;margin-bottom:6px}
+.pads .fill{opacity:0}
+.grid{display:block;width:100%;margin:22px 0 28px;overflow:visible}
+form{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:0 24px;align-items:start}
+.do{display:grid;gap:14px;justify-items:start}
+.do button,.do a{font:inherit;color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline}
+.do #play{background:var(--ink);color:var(--page);font-size:20px;font-weight:600;text-decoration:none;padding:14px 26px;min-width:150px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0 0 4px;color:var(--quiet);font-size:16px}
+fieldset label{display:block;padding:3px 0;color:var(--quiet);cursor:pointer}
+fieldset label:hover{color:var(--ink)}
+fieldset label:has(:checked){color:var(--ink);font-weight:700}
+fieldset label:has(:checked) span{box-shadow:inset 0 -3px var(--mark)}
+fieldset label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+fieldset input{position:absolute;opacity:0;pointer-events:none}
+:is(button,a):focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+footer{margin-top:36px;color:var(--quiet)}
+@media (max-width:640px){
+main{padding:16px 16px 32px}
+.pads{grid-template-columns:repeat(3,1fr);gap:10px 4%}
+.grid{margin:18px 0}
+form{grid-template-columns:repeat(3,auto);gap:20px 12px}
+.do{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;gap:8px 20px}
+.do #play{min-width:130px}
+.do #send{grid-column:1/-1}
+fieldset label{padding:7px 0}
+}
+</style>
+</head>
+<body>
+<main>
+<header><a href="https://github.com/yogsgehlot"><strong>Yogesh Gehlot</strong></a><a href="https://github.com/yogsgehlot/yogsgehlot/tree/main/docs">See the code</a></header>
+<h1>YOGESH is a drum machine</h1>
+<div class="pads" id="pads"></div>
+<svg class="grid" id="grid" aria-hidden="true"></svg>
+<form id="form">
+<div class="do">
+<button type="button" id="play" aria-pressed="false">Play</button>
+<button type="button" id="again">New tune, same words</button>
+<a id="send" target="_blank" rel="noopener">Put it on Yogesh's GitHub</a>
+</div>
+</form>
+<footer>Tap the letters, or type my name, to play along. The beats I make by hand are on <a href="https://www.youtube.com/@yogsbeatz">YouTube</a>.</footer>
+<noscript>This page needs JavaScript to make sound.</noscript>
+</main>
+<script type="module">
+import { DRUMS, LETTERS, STEPS, THEMES, WORDS, beatLink, beatTitle, drawGrid, letter, makeBeat, readLink, solid } from './beat.mjs';
+import { makeKit } from './sound.mjs';
+
+const $ = (id) => document.getElementById(id);
+const dark = matchMedia('(prefers-color-scheme: dark)');
+const small = matchMedia('(max-width: 640px)');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const newSeed = () => 1 + Math.floor(Math.random() * 999);
+
+let beat = readLink(location.hash) || makeBeat(['calm', 'midnight', 'lo-fi'], 7);
+let ctx, kit, grid, head, fills;
+let playing = false, step = 0, stepAt = 0, timer;
+let queue = []; // what the eye should see, and when
+const light = [0, 0, 0, 0, 0, 0];
+
+// ---------- what you see ----------
+
+const legends = ['Mood', 'Scene', 'Style'];
+$('form').insertAdjacentHTML('beforeend', WORDS.map((list, i) => `<fieldset><legend>${legends[i]}</legend>${list.map((word) => `<label><input type="radio" name="w${i}" value="${word}"><span>${word}</span></label>`).join('')}</fieldset>`).join(''));
+$('pads').innerHTML = LETTERS.map((name, i) => `<button type="button" aria-label="${name}, ${DRUMS[i]}"><svg viewBox="0 0 120 160" aria-hidden="true"></svg>${DRUMS[i]}</button>`).join('');
+
+function draw() {
+  const c = THEMES[dark.matches ? 'dark' : 'light'];
+  document.querySelectorAll('#pads svg').forEach((svg, i) => { svg.innerHTML = letter(i, c) + solid(i, c, 'class="fill"'); });
+  fills = [...document.querySelectorAll('.fill')];
+  const size = small.matches ? { w: 400, row: 19, cell: 13 } : { w: 1072, row: 20, cell: 13 };
+  grid = drawGrid(beat, c, size);
+  $('grid').setAttribute('viewBox', `0 0 ${size.w} ${grid.height}`);
+  $('grid').innerHTML = `${grid.svg}<rect y="-4" width="${grid.wide}" height="${grid.height + 8}" fill="${c.ink}" opacity="0"/>`;
+  head = $('grid').lastElementChild;
+  beat.words.forEach((word, i) => {
+    const input = document.querySelector(`input[name=w${i}][value="${word}"]`);
+    input.checked = true;
+    input.closest('fieldset').style.setProperty('--mark', c.pads[i]);
+  });
+  const body = 'Press Create. Your beat goes on my GitHub profile in about a minute, with your username next to it.';
+  $('send').href = `https://github.com/yogsgehlot/yogsgehlot/issues/new?title=${encodeURIComponent(beatTitle(beat))}&body=${encodeURIComponent(body)}`;
+}
+
+let before = 0;
+function paint(now) {
+  while (queue.length && queue[0].at <= ctx.currentTime) {
+    const { i } = queue.shift();
+    head.setAttribute('x', grid.x(i));
+    head.setAttribute('opacity', 0.2);
+    beat.rows.forEach((row, r) => { if (row[i]) light[r] = row[i] * (r === 2 ? 0.45 : 1); });
+  }
+  const fade = Math.exp(-(now - before) / 170);
+  before = now;
+  light.forEach((v, r) => {
+    fills[r].style.opacity = still.matches ? 0 : v;
+    light[r] = v < 0.01 ? 0 : v * fade;
+  });
+  if (playing || light.some(Boolean)) requestAnimationFrame(paint);
+  else before = 0;
+}
+const wake = () => { if (!before) { before = performance.now(); requestAnimationFrame(paint); } };
+
+// ---------- what you hear ----------
+
+function newKit() {
+  kit?.stop(ctx.currentTime);
+  kit = makeKit(ctx, beat, ctx.destination);
+}
+function wakeSound() {
+  if (!ctx) {
+    ctx = new AudioContext();
+    newKit();
+  }
+  if (ctx.state !== 'running') ctx.resume();
+}
+function schedule() {
+  const long = 15 / beat.bpm;
+  const until = ctx.currentTime + (document.hidden ? 1.6 : 0.15); // browsers slow the timer down in a hidden tab
+  while (stepAt < until) {
+    const i = step % STEPS;
+    const at = stepAt + (i % 2 ? beat.swing * long : 0);
+    beat.rows.forEach((row, r) => { if (row[i]) kit.play(r, at, row[i], i, Math.floor(step / 16) % 4); });
+    queue.push({ i, at });
+    step += 1;
+    stepAt += long;
+  }
+}
+function fromTheTop() {
+  queue = [];
+  step = 0;
+  stepAt = ctx.currentTime + 0.08;
+  kit.startDust(stepAt);
+  schedule();
+}
+function setPlaying(on) {
+  wakeSound();
+  playing = on;
+  clearInterval(timer);
+  if (on) {
+    fromTheTop();
+    timer = setInterval(schedule, 25);
+    wake();
+  } else {
+    newKit();
+    queue = [];
+    head.setAttribute('opacity', 0);
+  }
+  $('play').textContent = on ? 'Stop' : 'Play';
+  $('play').setAttribute('aria-pressed', on);
+}
+function setBeat(next) {
+  beat = next;
+  history.replaceState(null, '', beatLink(beat));
+  draw();
+  if (ctx) newKit();
+  if (playing) fromTheTop();
+}
+function hit(r) {
+  wakeSound();
+  const near = beat.rows[r].findIndex(Boolean); // a step that really has a note
+  kit.play(r, ctx.currentTime + 0.005, 1, Math.max(near, 0), Math.floor(Math.max(step - 1, 0) / 16) % 4);
+  light[r] = 1;
+  wake();
+}
+
+$('play').onclick = () => setPlaying(!playing);
+$('again').onclick = () => { setBeat(makeBeat(beat.words, newSeed())); if (!playing) setPlaying(true); };
+$('form').onchange = () => {
+  setBeat(makeBeat(WORDS.map((_, i) => document.querySelector(`input[name=w${i}]:checked`).value), newSeed()));
+  if (!playing) setPlaying(true);
+};
+document.querySelectorAll('#pads button').forEach((button, r) => {
+  button.onpointerdown = () => hit(r);
+  button.onclick = (e) => { if (e.detail === 0) hit(r); }; // pressed with the keyboard
+});
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const r = LETTERS.indexOf(e.key.toUpperCase());
+  if (r >= 0) hit(r);
+  if (e.key === ' ' && e.target === document.body) { e.preventDefault(); setPlaying(!playing); }
+});
+addEventListener('hashchange', () => { const next = readLink(location.hash); if (next) setBeat(next); });
+dark.onchange = small.onchange = draw;
+draw();
+</script>
+</body>
+</html>
