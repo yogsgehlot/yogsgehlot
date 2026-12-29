@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="846" height="404" viewBox="0 0 846 404" role="img">
+<title>The 18 steps of the AI Software Architecture Generator. The final review sends a rejected design to a fix step and back through the reviews.</title>
+<style>text{font:15px 'Helvetica Neue',Arial,sans-serif;fill:#141210}.b,.p{fill:none;stroke:#cdc6b8;stroke-width:4}.p{stroke:#141210;stroke-dasharray:1}.x{stroke:#c43b27}.o{fill:#f5f0e6;stroke:#141210;stroke-width:3}.y{font-weight:700}.g{opacity:0;fill:#c43b27;stroke:#f5f0e6;stroke-width:3}@media (prefers-reduced-motion:no-preference){.p,.g,.y{animation:0s linear infinite;animation-duration:17.6s}.p1{animation-name:a}.p2{animation-name:b}.p4{animation-name:d}.g{animation-name:g}.y1{animation-name:e}.y0{animation-name:h}}@keyframes a{0%,0%{stroke-dashoffset:1}29.57%,100%{stroke-dashoffset:0}}@keyframes b{0%,34.11%{stroke-dashoffset:1}47.46%,100%{stroke-dashoffset:0}}@keyframes d{0%,62.34%{stroke-dashoffset:1}85.25%,100%{stroke-dashoffset:0}}@keyframes e{0%,30.14%{opacity:.35}30.99%,47.46%{opacity:1}49.17%,100%{opacity:.35}}@keyframes h{0%,58.37%{opacity:.35}59.22%,97.16%{opacity:1}98.87%,100%{opacity:.35}}@keyframes g{0%{opacity:1;transform:translate(78px,76px)}0%{transform:translate(78px,76px)}14.96%{transform:translate(790px,76px)}15.11%{transform:translate(797px,77px)}15.23%{transform:translate(802px,80px)}15.35%{transform:translate(805px,85px)}15.5%{transform:translate(806px,92px)}17.22%{transform:translate(806px,174px)}17.37%{transform:translate(805px,181px)}17.49%{transform:translate(802px,186px)}17.62%{transform:translate(797px,189px)}17.77%{transform:translate(790px,190px)}29.57%{transform:translate(228px,190px)}34.11%{transform:translate(228px,190px)}35.41%{transform:translate(228px,252px)}35.56%{transform:translate(229px,259px)}35.68%{transform:translate(232px,264px)}35.81%{transform:translate(237px,267px)}35.96%{transform:translate(244px,268px)}45.62%{transform:translate(704px,268px)}45.77%{transform:translate(711px,267px)}45.89%{transform:translate(716px,264px)}46.01%{transform:translate(719px,259px)}46.16%{transform:translate(720px,252px)}47.46%{transform:translate(720px,190px)}57.8%{transform:translate(228px,190px)}62.34%{transform:translate(228px,190px)}66.08%{transform:translate(50px,190px)}66.23%{transform:translate(43px,191px)}66.35%{transform:translate(38px,194px)}66.47%{transform:translate(35px,199px)}66.62%{transform:translate(34px,206px)}69.44%{transform:translate(34px,340px)}69.58%{transform:translate(35px,347px)}69.71%{transform:translate(38px,352px)}69.83%{transform:translate(43px,355px)}69.98%{transform:translate(50px,356px)}85.25%{transform:translate(777px,356px)}94.33%{opacity:1}96.6%,100%{opacity:0;transform:translate(777px,356px)}}</style>
+<rect x=".5" y=".5" width="845" height="403" fill="#f5f0e6" stroke="#cdc6b8"/>
+<rect x="140" y="140" width="638" height="158" fill="#eae3d5"/>
+<path class="b" d="M78 76L790 76Q806 76 806 92L806 174Q806 190 790 190L228 190"/><path class="b" d="M228 190L228 252Q228 268 244 268L704 268Q720 268 720 252L720 190"/><path class="b" d="M228 190L50 190Q34 190 34 206L34 340Q34 356 50 356L777 356"/>
+<path class="p p2 x" pathLength="1" d="M228 190L228 252Q228 268 244 268L704 268Q720 268 720 252L720 190"/><path class="p p1" pathLength="1" d="M78 76L790 76Q806 76 806 92L806 174Q806 190 790 190L228 190"/><path class="p p4" pathLength="1" d="M228 190L50 190Q34 190 34 206L34 340Q34 356 50 356L777 356"/>
+<path transform="translate(324 76)rotate(0)" d="M-7 -8L8 0L-7 8z" fill="#141210" stroke="#f5f0e6" stroke-width="2"/>
+<path transform="translate(806 134)rotate(90)" d="M-7 -8L8 0L-7 8z" fill="#141210" stroke="#f5f0e6" stroke-width="2"/>
+<path transform="translate(638 190)rotate(180)" d="M-7 -8L8 0L-7 8z" fill="#141210" stroke="#eae3d5" stroke-width="2"/>
+<path transform="translate(350 268)rotate(0)" d="M-7 -8L8 0L-7 8z" fill="#c43b27" stroke="#eae3d5" stroke-width="2"/>
+<path transform="translate(600 268)rotate(0)" d="M-7 -8L8 0L-7 8z" fill="#c43b27" stroke="#eae3d5" stroke-width="2"/>
+<path transform="translate(34 272)rotate(90)" d="M-7 -8L8 0L-7 8z" fill="#141210" stroke="#eae3d5" stroke-width="2"/>
+<path transform="translate(430 356)rotate(0)" d="M-7 -8L8 0L-7 8z" fill="#141210" stroke="#f5f0e6" stroke-width="2"/>
+<circle class="o" cx="78" cy="76" r="7"/><text x="78" y="56" text-anchor="middle">Requirements</text>
+<circle class="o" cx="242" cy="76" r="7"/><text x="242" y="56" text-anchor="middle">Clarification</text>
+<circle class="o" cx="406" cy="76" r="7"/><text x="406" y="56" text-anchor="middle">Compare options</text>
+<circle class="o" cx="570" cy="76" r="7"/><text x="570" y="56" text-anchor="middle">Pattern search</text>
+<circle class="o" cx="734" cy="76" r="7"/><text x="734" y="56" text-anchor="middle">Architecture</text>
+<circle class="o" cx="720" cy="190" r="7"/><text x="720" y="170" text-anchor="middle">Security review</text>
+<circle class="o" cx="556" cy="190" r="7"/><text x="556" y="170" text-anchor="middle">Performance</text>
+<circle class="o" cx="392" cy="190" r="7"/><text x="392" y="170" text-anchor="middle">Cost review</text>
+<circle class="o" cx="228" cy="190" r="10"/><text x="228" y="170" text-anchor="middle" font-weight="700">Final review</text>
+<circle class="o" cx="474" cy="268" r="7"/><text x="474" y="292" text-anchor="middle">Fix</text>
+<circle class="o" cx="84" cy="356" r="7"/><text x="84" y="336" text-anchor="middle">Database</text>
+<circle class="o" cx="183" cy="356" r="7"/><text x="183" y="336" text-anchor="middle">API</text>
+<circle class="o" cx="282" cy="356" r="7"/><text x="282" y="336" text-anchor="middle">Plan</text>
+<circle class="o" cx="381" cy="356" r="7"/><text x="381" y="336" text-anchor="middle">Code</text>
+<circle class="o" cx="480" cy="356" r="7"/><text x="480" y="336" text-anchor="middle">Roadmap</text>
+<circle class="o" cx="579" cy="356" r="7"/><text x="579" y="336" text-anchor="middle">Report</text>
+<circle class="o" cx="678" cy="356" r="7"/><text x="678" y="336" text-anchor="middle">Cost</text>
+<circle class="o" cx="777" cy="356" r="7"/><text x="777" y="336" text-anchor="middle">Diagram</text>
+<text class="y y1" x="242" y="246" text-anchor="start">Rejected</text>
+<text class="y y0" x="88" y="176" text-anchor="middle">Approved</text>
+<circle class="g" r="9"/>
+</svg>

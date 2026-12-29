@@ -1,79 +1,91 @@
-<div align="center">
+<p>
+<picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/hero-narrow-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/hero-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-wide-dark.svg">
+  <img src="assets/hero-wide-light.svg" width="100%" alt="Yogesh Gehlot, AI/ML engineer and backend developer in Jodhpur, India. AI that ships. Backends that don't blink. An animated search asks what I build, what my day job is, what I write about and what I do after hours, and finds the three nearest answers to each.">
+</picture>
+</p>
 
-# <img src="https://media.giphy.com/media/hvRJCLFzcasrR4ia7z/digits.gif" width="35" style="vertical-align: middle;"> Hey there! I'm Yogesh Gehlot
+I'm a software engineer in Jodhpur, India. At work I build Laravel backends at Lucid Outsourcing Solutions. On my own time I build AI applications, and what interests me most is everything around the model: retrieval, auth, schemas and migrations.
 
-### 🚀 AI/ML Engineer • Backend Developer • Full-Stack Builder
+[**Portfolio**](https://yogsgehlot.vercel.app) &nbsp;·&nbsp; [**LinkedIn**](https://linkedin.com/in/yogsgehlot) &nbsp;·&nbsp; [**Medium**](https://yogsgehlot.medium.com) &nbsp;·&nbsp; [**X**](https://x.com/yogsgehlot)
 
-<img src="https://readme-typing-svg.herokuapp.com?font=Poppins&weight=600&size=24&duration=2500&pause=1000&color=00F7FF&center=true&vCenter=true&width=700&lines=Building+AI+Powered+Applications;Designing+Robust+Backend+Systems;Machine+Learning+%26+RAG+Architect;Always+Learning+%26+Innovating" alt="Typing SVG" />
+## Selected work
 
----
+### A design workflow that can reject its own design
 
-### 🌐 Connect With Me
+<p>
+<picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/workflow-narrow-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/workflow-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/workflow-wide-dark.svg">
+  <img src="assets/workflow-wide-light.svg" width="100%" alt="Map of the 18 workflow steps. Requirements, clarification, option comparison, pattern search and architecture lead into security, performance, cost and final reviews. A rejected design goes to a fix step and back through the reviews. An approved one continues to database, API, plan, code, roadmap, report, cost and diagram.">
+</picture>
+</p>
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-111827?style=for-the-badge&logo=vercel&logoColor=00F7FF)](https://yogesh-portfoilo.vercel.app/)&nbsp;&nbsp;
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/yogsgehlot)&nbsp;&nbsp;
-[![X/Twitter](https://img.shields.io/badge/X_Twitter-000000?style=for-the-badge&logo=x&logoColor=white)](https://twitter.com/yogsgehlot)&nbsp;&nbsp;
-[![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/yogsgehlot)
+**AI Software Architecture Generator** turns a product brief into a system architecture, a database design and an API contract. Three reviewers check the draft for security, performance and cost. Then a final review approves it, or sends it to be fixed and reviewed again. After three rounds of fixes it has to move on, so it can't loop forever.
 
-<br>
+LangGraph, FastAPI, Pydantic, FAISS, Next.js<br>
+[The code that decides](https://github.com/yogsgehlot/AI-Software-Architect/blob/b42c34a4ecbaa194a79e8ed4e7fd66b570edebaa/backend/src/workflows/architect_graph.py#L134-L143) &nbsp;·&nbsp; [All 18 steps](https://github.com/yogsgehlot/AI-Software-Architect/blob/b42c34a4ecbaa194a79e8ed4e7fd66b570edebaa/backend/src/workflows/architect_graph.py#L174-L216) &nbsp;·&nbsp; [Repository](https://github.com/yogsgehlot/AI-Software-Architect)
 
-> ⚡ *"Sometimes you gotta run before you can walk..."* — **Tony Stark**
+### A music chatbot that can't make up a song
 
-</div>
+Ask **MusicMind** for "calm Hindi songs for a rainy evening". The language model only reads the request and explains the picks. The songs come from a catalogue of 56,654 tracks, with iTunes search as the backup. It started in 2022 as my university project on ChatterBot, and I rebuilt it in 2026.
 
----
+LangGraph, FastAPI, scikit-learn, SQLite, Docker<br>
+[The workflow](https://github.com/yogsgehlot/Chatbot-Song-Recommender-System/blob/40034a2922421616223c472e93d8a4d5ae9c107d/backend/app/ai/workflow.py#L333-L367) &nbsp;·&nbsp; [Tests](https://github.com/yogsgehlot/Chatbot-Song-Recommender-System/tree/master/backend/tests) &nbsp;·&nbsp; [Repository](https://github.com/yogsgehlot/Chatbot-Song-Recommender-System)
 
-<table width="100%" border="0" cellspacing="0" cellpadding="0">
-  <tr>
-    <!-- Left Column: About Me -->
-    <td width="50%" valign="top" style="border: none; padding-right: 20px;">
-      <h3>💻 About Me</h3>
-      <p>I am a passionate <strong>AI/ML & Backend Engineer</strong> dedicated to building intelligent, scalable, and production-ready systems. I specialize in turning complex data into actionable insights and creating robust APIs that power modern web applications.</p>
-      <ul>
-        <li>🚀 <strong>Focus:</strong> Advanced RAG pipelines, LLM fine-tuning, and ultra-fast backend services.</li>
-        <li>🛠️ <strong>Philosophy:</strong> Clean code, efficient algorithms, and seamless user experiences.</li>
-        <li>🇮🇳 <strong>Based in:</strong> Rajasthan, India.</li>
-      </ul>
-    </td>
-    <!-- Right Column: Tech Stack -->
-    <td width="50%" valign="top" style="border: none; padding-left: 20px;">
-      <h3>🛠️ Tech Stack & Ecosystem</h3>
-      <strong>🧠 AI & Machine Learning</strong>
-      <p style="margin-top: 5px; margin-bottom: 15px;">
-        <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" height="25" alt="Python"/>
-        <img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" height="25" alt="PyTorch"/>
-        <img src="https://img.shields.io/badge/TensorFlow-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white" height="25" alt="TensorFlow"/>
-        <img src="https://img.shields.io/badge/Hugging_Face-FEE75C?style=for-the-badge&logo=huggingface&logoColor=black" height="25" alt="Hugging Face"/>
-      </p>
-      <strong>⚙️ Backend & Databases</strong>
-      <p style="margin-top: 5px;">
-        <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" height="25" alt="FastAPI"/>
-        <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" height="25" alt="PostgreSQL"/>
-        <img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white" height="25" alt="MongoDB"/>
-        <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" height="25" alt="Docker"/>
-      </p>
-    </td>
-  </tr>
+### A document assistant that understands "what about the second one?"
+
+**IntelliResearch AI** answers questions about your PDFs, Word files and images. It rewrites a follow-up into a full question before searching, reranks what it finds with a cross-encoder, and returns its sources with the answer.
+
+FastAPI, FAISS, BM25, PaddleOCR, Ollama, PostgreSQL<br>
+[How it works](https://yogsgehlot.vercel.app/#projects)
+
+## Results, reported as they came out
+
+<p>
+<picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/results-narrow-dark.svg">
+  <source media="(max-width: 640px)" srcset="assets/results-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/results-wide-dark.svg">
+  <img src="assets/results-wide-light.svg" width="100%" alt="Three charts. Churn: the chosen model has 73.1% accuracy and catches 77.8% of leaving customers, the other has 80.4% accuracy and catches 57.2%. Loan default: XGBoost and logistic regression both score 0.727 ROC-AUC, random forest 0.717. Fraud: one in 579 card transactions is fraudulent.">
+</picture>
+</p>
+
+- **[Customer churn](https://github.com/yogsgehlot/customer-churn-prediction-mlops):** I chose the less accurate model. Missing a customer who is about to leave costs more than calling one who would have stayed.
+- **[Loan default](https://github.com/yogsgehlot/loan-default-risk-prediction-system):** XGBoost only matched logistic regression, so the extra complexity didn't raise the score.
+- **[Card fraud](https://github.com/yogsgehlot/AI-Powered-Fraud-Detection-System):** 492 frauds among 284,315 normal transactions. Accuracy tells you almost nothing here.
+
+All three use public datasets.
+
+## Writing
+
+**AI Unfolded** is my Medium series on machine learning, from the basics to large language models. Intuition first, then the maths, then Python you can run.
+
+<!-- writing:start -->
+- [Large Language Models Explained: How LLMs Actually Work](https://yogsgehlot.medium.com/large-language-models-explained-how-llms-actually-work-30fd80d405d1) · 29 Dec 2026
+- [Generative AI Explained: How Machines Actually Create Text, Images, Video, and Music](https://yogsgehlot.medium.com/generative-ai-explained-how-machines-actually-create-text-images-video-and-music-b10146d864e3) · 24 Dec 2026
+- [How Do Computers Understand Human Language? From Tokenization to BERT](https://yogsgehlot.medium.com/how-do-computers-understand-human-language-from-tokenization-to-bert-3b24e7bab1e1) · 18 Dec 2026
+- [CNNs, RNNs, and Transformers Explained: Beyond Basic Neural Networks](https://yogsgehlot.medium.com/cnns-rnns-and-transformers-explained-beyond-basic-neural-networks-ab83904a62d2) · 15 Dec 2026
+- [From Machine Learning to Neural Networks: How Does Deep Learning Actually Work?](https://yogsgehlot.medium.com/from-machine-learning-to-neural-networks-how-does-deep-learning-actually-work-9fd8eecf8ab5) · 11 Dec 2026
+<!-- writing:end -->
+
+[All articles](https://yogsgehlot.medium.com)
+
+## What I work with
+
+<table>
+  <tr><th align="left">At work</th><td>Laravel, PHP, MySQL, REST APIs, JWT and session auth, role-based access control</td></tr>
+  <tr><th align="left">In my projects</th><td>Python, FastAPI, LangGraph, FAISS, scikit-learn, XGBoost, PostgreSQL, Docker, Next.js, TypeScript</td></tr>
+  <tr><th align="left">Learning now</th><td>Quantum computing, Model Context Protocol, GraphRAG</td></tr>
 </table>
 
----
+## After hours
 
-<div align="center">
+I make beats as [YogsBeatz](https://www.youtube.com/@yogsbeatz): trap, lo-fi and remakes of classic Hindi songs. I also build with Arduino and ESP32, and a love of mathematics has pulled me into quantum computing.
 
-## 🤝 Let's Build Something Amazing!
+Got a hard problem? [Let's talk](https://yogsgehlot.vercel.app/#contact).
 
-✨ Always open to collaborations, innovative AI architectures, or open-source contributions.
-
-⭐ **If you like what I do, feel free to star my repositories!**
-
-<br>
-
-<img src="https://komarev.com/ghpvc/?username=yogsgehlot&style=for-the-badge&color=00F7FF&label=PROFILE+VIEWS" alt="Profile Views"/>
-
-<br>
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00F7FF,100:6A5ACD&height=100&section=footer"/>
-
-### ❤️ Built with Passion from Rajasthan, India 🇮🇳
-
-</div>
+<sub>The figures on this page are drawn by [a script in this repo](scripts/figures.mjs), and [another one](scripts/writing.mjs) keeps the article list fresh.</sub>
